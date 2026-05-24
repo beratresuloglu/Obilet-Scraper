@@ -34,3 +34,15 @@ Modern web otomasyonu ve asenkron mesajlaşma kuyrukları kullanılarak gelişti
 5. Frontend/index.html dosyasını tarayıcınızda açarak sistemi kullanmaya başlayın.
 📝 Notlar: 
 Bu proje eğitim ve portfolyo amacıyla geliştirilmiştir. Ticari bir veri çekme amacı gütmemektedir. Bot istekleri insani düzeyde tutulmuştur.
+
+# Ekran Görüntüleri
+
+<p align="center">
+  <img src="https://github.com/user-attachments/assets/78ad0e9a-7d4f-48e2-8d94-995dde80f52b" width="48%" alt="Bilet Radarı Arayüz 1" />
+  <img src="https://github.com/user-attachments/assets/0834e9b8-b529-4f6c-9994-66e02342293d" width="48%" alt="Bilet Radarı Arayüz 2" />
+</p>
+
+<p align="center">
+  <img src="https://github.com/user-attachments/assets/2d1dab46-3bd6-48e8-9e00-3e4c1afe0840" width="48%" alt="Bilet Radarı Sonuçlar 1" />
+  <img src="https://github.com/user-attachments/assets/e779ef58-9511-440c-b0aa-d16c1c61faad" width="48%" alt="Bilet Radarı Sonuçlar 2" />
+</p>
