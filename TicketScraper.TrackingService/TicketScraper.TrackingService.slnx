@@ -1,5 +1,0 @@
-<Solution>
-  <Project Path="../TicketScraper.ScraperService/TicketScraper.ScraperService.csproj" />
-  <Project Path="../TicketScraper.Shared/TicketScraper.Shared.csproj" />
-  <Project Path="TicketScraper.TrackingService/TicketScraper.TrackingService.csproj" />
-</Solution>

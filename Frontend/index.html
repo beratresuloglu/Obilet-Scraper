@@ -1,0 +1,1108 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Bilet Radarı | Otomatik Takip</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #0b0f1a;
+        --surface: #111827;
+        --surface2: #1a2236;
+        --border: rgba(255, 255, 255, 0.07);
+        --border-hover: rgba(255, 255, 255, 0.14);
+        --accent: #3b82f6;
+        --accent-dim: rgba(59, 130, 246, 0.12);
+        --accent-glow: rgba(59, 130, 246, 0.25);
+        --success: #10b981;
+        --success-dim: rgba(16, 185, 129, 0.12);
+        --danger: #ef4444;
+        --danger-dim: rgba(239, 68, 68, 0.1);
+        --text: #f1f5f9;
+        --text-muted: #64748b;
+        --text-dim: #94a3b8;
+        --mono: "DM Mono", monospace;
+        --sans: "DM Sans", sans-serif;
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        background: var(--bg);
+        color: var(--text);
+        font-family: var(--sans);
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 2rem 1rem;
+        background-image:
+          radial-gradient(
+            ellipse 60% 40% at 80% 10%,
+            rgba(59, 130, 246, 0.08) 0%,
+            transparent 60%
+          ),
+          radial-gradient(
+            ellipse 40% 30% at 10% 80%,
+            rgba(16, 185, 129, 0.05) 0%,
+            transparent 50%
+          );
+      }
+
+      .container {
+        width: 100%;
+        max-width: 520px;
+      }
+
+      /* ── Header ── */
+      .header {
+        text-align: center;
+        margin-bottom: 2rem;
+      }
+      .logo-row {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 8px;
+      }
+      .logo-icon {
+        width: 38px;
+        height: 38px;
+        border-radius: 10px;
+        background: var(--accent-dim);
+        border: 1px solid rgba(59, 130, 246, 0.3);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .logo-icon svg {
+        width: 20px;
+        height: 20px;
+        stroke: var(--accent);
+        fill: none;
+        stroke-width: 1.8;
+      }
+      .logo-name {
+        font-size: 22px;
+        font-weight: 300;
+        letter-spacing: 0.04em;
+        color: var(--text);
+      }
+      .logo-name strong {
+        font-weight: 500;
+        color: var(--accent);
+      }
+      .header-sub {
+        font-size: 13px;
+        color: var(--text-muted);
+        letter-spacing: 0.02em;
+      }
+
+      /* ── Cards ── */
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 1.25rem 1.5rem;
+        margin-bottom: 10px;
+      }
+
+      .card-label {
+        font-size: 10px;
+        font-weight: 500;
+        text-transform: uppercase;
+        letter-spacing: 0.12em;
+        color: var(--text-muted);
+        margin-bottom: 14px;
+        display: flex;
+        align-items: center;
+        gap: 7px;
+      }
+      .card-label svg {
+        width: 13px;
+        height: 13px;
+        stroke: currentColor;
+        fill: none;
+        stroke-width: 2;
+      }
+
+      .route-grid {
+        display: grid;
+        grid-template-columns: 1fr 28px 1fr;
+        gap: 8px;
+        align-items: end;
+      }
+      .field {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+        position: relative;
+      }
+      .field label {
+        font-size: 11px;
+        color: var(--text-muted);
+        letter-spacing: 0.04em;
+      }
+
+      /* ── Yeni Nesil Özel Combobox Tasarımı ── */
+      .custom-select-box {
+        width: 100%;
+        padding: 10px 12px;
+        background: var(--surface2);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        color: var(--text);
+        font-size: 14px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        transition:
+          border-color 0.2s,
+          box-shadow 0.2s;
+        user-select: none;
+      }
+      .custom-select-box:hover {
+        border-color: var(--border-hover);
+      }
+      .custom-select-box.active {
+        border-color: rgba(59, 130, 246, 0.5);
+        box-shadow: 0 0 0 3px var(--accent-dim);
+      }
+      .custom-select-box svg {
+        width: 14px;
+        height: 14px;
+        stroke: var(--text-muted);
+        fill: none;
+        stroke-width: 2;
+        transition: transform 0.2s ease;
+      }
+      .custom-select-box.active svg {
+        transform: rotate(180deg);
+        stroke: var(--accent);
+      }
+
+      .dropdown-menu {
+        position: absolute;
+        top: calc(100% + 5px);
+        left: 0;
+        width: 100%;
+        background: #151b2d;
+        border: 1px solid rgba(59, 130, 246, 0.2);
+        border-radius: 10px;
+        box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5);
+        z-index: 999;
+        display: none;
+        flex-direction: column;
+        overflow: hidden;
+        animation: slideDown 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+      @keyframes slideDown {
+        from {
+          opacity: 0;
+          transform: translateY(-8px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .search-wrapper {
+        padding: 8px;
+        border-bottom: 1px solid var(--border);
+        background: #111625;
+      }
+      .search-wrapper input {
+        width: 100%;
+        padding: 8px 10px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        color: var(--text);
+        font-size: 13px;
+        outline: none;
+      }
+      .search-wrapper input:focus {
+        border-color: var(--accent);
+      }
+
+      .options-list {
+        max-height: 220px;
+        overflow-y: auto;
+        padding: 4px;
+      }
+      .options-list::-webkit-scrollbar {
+        width: 5px;
+      }
+      .options-list::-webkit-scrollbar-track {
+        background: transparent;
+      }
+      .options-list::-webkit-scrollbar-thumb {
+        background: var(--border-hover);
+        border-radius: 10px;
+      }
+
+      .option-item {
+        padding: 9px 12px;
+        font-size: 13.5px;
+        color: var(--text-dim);
+        border-radius: 6px;
+        cursor: pointer;
+        transition:
+          background 0.15s,
+          color 0.15s;
+      }
+      .option-item:hover:not(.disabled-option) {
+        background: var(--accent-dim);
+        color: var(--text);
+      }
+      .option-item.selected {
+        background: var(--accent);
+        color: #fff;
+        font-weight: 500;
+      }
+
+      /* --- AYNI ŞEHRİ SEÇMEYİ ENGELLEYEN YENİ CLASS --- */
+      .option-item.disabled-option {
+        opacity: 0.25;
+        cursor: not-allowed;
+        pointer-events: none;
+      }
+      /* ------------------------------------------------- */
+
+      .field input[type="date"] {
+        width: 100%;
+        padding: 10px 12px;
+        background: var(--surface2);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        color: var(--text);
+        font-family: var(--sans);
+        font-size: 14px;
+        outline: none;
+        transition: border-color 0.2s;
+        cursor: pointer;
+      }
+      .field input[type="date"]:focus {
+        border-color: rgba(59, 130, 246, 0.5);
+      }
+      .field input[type="date"]:hover {
+        border-color: var(--border-hover);
+      }
+
+      .arrow-divider {
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+        padding-bottom: 11px;
+        color: var(--text-muted);
+      }
+      .arrow-divider svg {
+        width: 16px;
+        height: 16px;
+        stroke: currentColor;
+        fill: none;
+        stroke-width: 2;
+      }
+      .date-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+
+      .scan-btn {
+        width: 100%;
+        padding: 13px;
+        background: var(--accent);
+        border: none;
+        border-radius: 10px;
+        color: #fff;
+        font-family: var(--sans);
+        font-size: 14px;
+        font-weight: 500;
+        letter-spacing: 0.02em;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        margin-top: 6px;
+        transition:
+          background 0.2s,
+          transform 0.15s;
+      }
+      .scan-btn:hover {
+        background: #2563eb;
+        transform: translateY(-1px);
+      }
+      .scan-btn:active {
+        transform: translateY(0);
+      }
+      .scan-btn:disabled {
+        background: var(--surface2);
+        color: var(--text-muted);
+        cursor: not-allowed;
+        transform: none;
+      }
+      .scan-btn svg {
+        width: 17px;
+        height: 17px;
+        stroke: currentColor;
+        fill: none;
+        stroke-width: 2;
+      }
+
+      .results-card {
+        display: none;
+        margin-top: 10px;
+      }
+      .results-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 12px;
+      }
+      .results-label {
+        font-size: 11px;
+        font-weight: 500;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        color: var(--text-dim);
+        display: flex;
+        align-items: center;
+        gap: 7px;
+      }
+      .pulse-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--accent);
+        display: inline-block;
+        animation: pulse 1.4s ease-in-out infinite;
+      }
+      @keyframes pulse {
+        0%,
+        100% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0.2;
+        }
+      }
+      .progress-count {
+        font-family: var(--mono);
+        font-size: 12px;
+        color: var(--text-muted);
+      }
+      .progress-track {
+        height: 2px;
+        background: var(--surface2);
+        border-radius: 99px;
+        overflow: hidden;
+        margin-bottom: 14px;
+      }
+      .progress-fill {
+        height: 100%;
+        background: var(--accent);
+        border-radius: 99px;
+        width: 0%;
+        transition: width 0.4s ease;
+      }
+
+      .ticket-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 10px 12px;
+        border-radius: 8px;
+        margin-bottom: 6px;
+        background: var(--surface2);
+        border: 1px solid var(--border);
+        transition: border-color 0.2s;
+        animation: fadeSlide 0.25s ease;
+      }
+      @keyframes fadeSlide {
+        from {
+          opacity: 0;
+          transform: translateY(6px);
+        }
+        to {
+          opacity: 1;
+          transform: none;
+        }
+      }
+      .ticket-row.found {
+        background: var(--success-dim);
+        border-color: rgba(16, 185, 129, 0.2);
+      }
+      .ticket-row.empty {
+        opacity: 0.55;
+      }
+      .ticket-left {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .ticket-status-icon {
+        width: 28px;
+        height: 28px;
+        border-radius: 7px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: var(--surface);
+        flex-shrink: 0;
+      }
+      .ticket-row.found .ticket-status-icon {
+        background: rgba(16, 185, 129, 0.15);
+      }
+      .ticket-row.empty .ticket-status-icon {
+        background: rgba(239, 68, 68, 0.12);
+      }
+      .ticket-status-icon svg {
+        width: 14px;
+        height: 14px;
+        stroke: var(--text-muted);
+        fill: none;
+        stroke-width: 2.2;
+      }
+      .ticket-row.found .ticket-status-icon svg {
+        stroke: var(--success);
+      }
+      .ticket-row.empty .ticket-status-icon svg {
+        stroke: var(--danger);
+      }
+      .ticket-date {
+        font-family: var(--mono);
+        font-size: 13px;
+        color: var(--text);
+        font-weight: 500;
+      }
+      .ticket-day {
+        font-size: 11px;
+        color: var(--text-muted);
+        margin-top: 1px;
+      }
+      .ticket-right {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .badge {
+        font-family: var(--mono);
+        font-size: 11px;
+        padding: 3px 8px;
+        border-radius: 5px;
+      }
+      .badge-found {
+        background: rgba(16, 185, 129, 0.15);
+        color: var(--success);
+        border: 1px solid rgba(16, 185, 129, 0.2);
+      }
+      .badge-empty {
+        background: var(--danger-dim);
+        color: var(--danger);
+        border: 1px solid rgba(239, 68, 68, 0.15);
+      }
+      .go-btn {
+        font-family: var(--sans);
+        font-size: 12px;
+        color: var(--accent);
+        background: var(--accent-dim);
+        border: 1px solid rgba(59, 130, 246, 0.2);
+        padding: 5px 10px;
+        border-radius: 6px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        text-decoration: none;
+        transition: background 0.15s;
+        white-space: nowrap;
+      }
+      .go-btn:hover {
+        background: rgba(59, 130, 246, 0.2);
+      }
+      .go-btn svg {
+        width: 11px;
+        height: 11px;
+        stroke: currentColor;
+        fill: none;
+        stroke-width: 2.5;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="header">
+        <div class="logo-row">
+          <div class="logo-icon">
+            <svg viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="3" />
+              <path d="M6.3 6.3a8 8 0 1 0 11.4 0" />
+              <path d="M3 12a9 9 0 1 0 18 0" />
+            </svg>
+          </div>
+          <div class="logo-name">Bilet <strong>Radarı</strong></div>
+        </div>
+        <div class="header-sub">Tarih aralığında otomatik sefer taraması</div>
+      </div>
+
+      <div class="card">
+        <div class="card-label">
+          <svg viewBox="0 0 24 24">
+            <path
+              d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"
+            />
+            <circle cx="12" cy="9" r="2.5" />
+          </svg>
+          Güzergah
+        </div>
+        <div class="route-grid">
+          <div class="field" id="fromField">
+            <label>Kalkış</label>
+            <div
+              class="custom-select-box"
+              id="fromSelectBox"
+              onclick="toggleDropdown('from')"
+            >
+              <span class="selected-text">Sakarya</span>
+              <svg viewBox="0 0 24 24">
+                <polyline points="6 9 12 15 18 9" />
+              </svg>
+            </div>
+            <div class="dropdown-menu" id="fromDropdown">
+              <div class="search-wrapper">
+                <input
+                  type="text"
+                  placeholder="Şehir ara..."
+                  oninput="filterCities(this, 'from')"
+                  onclick="event.stopPropagation()"
+                />
+              </div>
+              <div class="options-list" id="fromOptions"></div>
+            </div>
+          </div>
+
+          <div class="arrow-divider">
+            <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+          </div>
+
+          <div class="field" id="toField">
+            <label>Varış</label>
+            <div
+              class="custom-select-box"
+              id="toSelectBox"
+              onclick="toggleDropdown('to')"
+            >
+              <span class="selected-text">Giresun</span>
+              <svg viewBox="0 0 24 24">
+                <polyline points="6 9 12 15 18 9" />
+              </svg>
+            </div>
+            <div class="dropdown-menu" id="toDropdown">
+              <div class="search-wrapper">
+                <input
+                  type="text"
+                  placeholder="Şehir ara..."
+                  oninput="filterCities(this, 'to')"
+                  onclick="event.stopPropagation()"
+                />
+              </div>
+              <div class="options-list" id="toOptions"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-label">
+          <svg viewBox="0 0 24 24">
+            <rect x="3" y="4" width="18" height="18" rx="2" />
+            <path d="M16 2v4M8 2v4M3 10h18" />
+          </svg>
+          Tarih Aralığı
+        </div>
+        <div class="date-grid">
+          <div class="field">
+            <label>Başlangıç</label>
+            <input type="date" id="travelDate" />
+          </div>
+          <div class="field">
+            <label>Bitiş</label>
+            <input type="date" id="endDate" />
+          </div>
+        </div>
+      </div>
+
+      <button class="scan-btn" id="scanBtn" onclick="startTracking()">
+        <svg viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="3" />
+          <path d="M6.3 6.3a8 8 0 1 0 11.4 0" />
+        </svg>
+        Taramayı Başlat
+      </button>
+
+      <div class="card results-card" id="resultsCard">
+        <div class="results-head">
+          <div class="results-label">
+            <span class="pulse-dot" id="pulseDot"></span>
+            <span id="resultsTitle">Taranıyor</span>
+          </div>
+          <div class="progress-count" id="progressCount">0 / 0</div>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+        <div id="resultList"></div>
+      </div>
+    </div>
+
+    <script>
+      const cityIds = {
+        adana: "348",
+        adiyaman: "352",
+        afyon: "353",
+        agri: "354",
+        aksaray: "414",
+        amasya: "355",
+        ankara: "356",
+        antalya: "357",
+        ardahan: "421",
+        artvin: "358",
+        aydin: "359",
+        balikesir: "360",
+        bartin: "420",
+        batman: "418",
+        bayburt: "415",
+        bilecik: "361",
+        bingol: "422",
+        bitlis: "363",
+        bolu: "364",
+        burdur: "365",
+        bursa: "366",
+        canakkale: "367",
+        cankiri: "368",
+        corum: "369",
+        denizli: "370",
+        diyarbakir: "371",
+        duzce: "427",
+        edirne: "372",
+        elazig: "373",
+        erzincan: "374",
+        erzurum: "375",
+        eskisehir: "376",
+        gaziantep: "377",
+        giresun: "378",
+        gumushane: "379",
+        hakkari: "380",
+        hatay: "430",
+        igdir: "422",
+        isparta: "381",
+        "istanbul anadolu": "350",
+        "istanbul avrupa": "349",
+        izmir: "383",
+        kahramanmaras: "393",
+        karabuk: "424",
+        karaman: "416",
+        kars: "384",
+        kastamonu: "385",
+        kayseri: "386",
+        kilis: "425",
+        kirikkale: "417",
+        kirklareli: "387",
+        kirsehir: "388",
+        kocaeli: "429",
+        konya: "389",
+        kutahya: "390",
+        malatya: "391",
+        manisa: "392",
+        mardin: "394",
+        mersin: "382",
+        mugla: "395",
+        mus: "396",
+        nevsehir: "397",
+        nigde: "398",
+        ordu: "399",
+        osmaniye: "426",
+        rize: "400",
+        sakarya: "428",
+        samsun: "401",
+        siirt: "402",
+        sinop: "403",
+        sivas: "404",
+        sanliurfa: "409",
+        sirnak: "419",
+        tekirdag: "405",
+        tokat: "406",
+        trabzon: "407",
+        tunceli: "408",
+        usak: "410",
+        van: "411",
+        yalova: "423",
+        yozgat: "412",
+        zonguldak: "413",
+      };
+
+      const DAYS = ["Paz", "Pzt", "Sal", "Çar", "Per", "Cum", "Cmt"];
+
+      let selectedRoute = { from: "sakarya", to: "giresun" };
+      let pollingInterval = null;
+
+      (function initializeUI() {
+        const today = new Date();
+        const travelDateInput = document.getElementById("travelDate");
+        const endDateInput = document.getElementById("endDate");
+
+        travelDateInput.valueAsDate = today;
+        const end = new Date();
+        end.setDate(end.getDate() + 7);
+        endDateInput.valueAsDate = end;
+
+        const todayStr = today.toISOString().split("T")[0];
+        travelDateInput.min = todayStr;
+        endDateInput.min = todayStr;
+
+        travelDateInput.addEventListener("change", function () {
+          endDateInput.min = this.value;
+          if (new Date(endDateInput.value) < new Date(this.value)) {
+            endDateInput.value = this.value;
+          }
+        });
+
+        buildDropdownOptions("from");
+        buildDropdownOptions("to");
+
+        document.addEventListener("click", () => {
+          closeAllDropdowns();
+        });
+      })();
+
+      function buildDropdownOptions(type) {
+        const listContainer = document.getElementById(`${type}Options`);
+        listContainer.innerHTML = "";
+
+        Object.keys(cityIds).forEach((cityKey) => {
+          const formattedName = cityKey
+            .split(" ")
+            .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+            .join(" ");
+          const item = document.createElement("div");
+          item.className = "option-item";
+
+          // Şehir bilgisini HTML elementi içerisine gizli data olarak gömüyoruz
+          item.dataset.key = cityKey;
+
+          if (selectedRoute[type] === cityKey) item.classList.add("selected");
+          item.textContent = formattedName;
+
+          item.onclick = (e) => {
+            e.stopPropagation();
+            selectCity(type, cityKey, formattedName);
+          };
+          listContainer.appendChild(item);
+        });
+      }
+
+      function toggleDropdown(type) {
+        event.stopPropagation();
+        const dropdown = document.getElementById(`${type}Dropdown`);
+        const box = document.getElementById(`${type}SelectBox`);
+        const isAlreadyOpen = dropdown.style.display === "flex";
+
+        closeAllDropdowns();
+
+        if (!isAlreadyOpen) {
+          // --- MANTIK KONTROLÜ: DİĞER KUTUDA SEÇİLİ OLANI BUL VE PASİF YAP ---
+          const otherType = type === "from" ? "to" : "from";
+          const otherSelectedCity = selectedRoute[otherType];
+
+          const items = document
+            .getElementById(`${type}Options`)
+            .querySelectorAll(".option-item");
+          items.forEach((item) => {
+            if (item.dataset.key === otherSelectedCity) {
+              item.classList.add("disabled-option");
+            } else {
+              item.classList.remove("disabled-option");
+            }
+          });
+          // ------------------------------------------------------------------
+
+          dropdown.style.display = "flex";
+          box.classList.add("active");
+          dropdown.querySelector("input").focus();
+        }
+      }
+
+      function closeAllDropdowns() {
+        ["from", "to"].forEach((type) => {
+          document.getElementById(`${type}Dropdown`).style.display = "none";
+          document
+            .getElementById(`${type}SelectBox`)
+            .classList.remove("active");
+          const searchInput = document
+            .getElementById(`${type}Dropdown`)
+            .querySelector("input");
+          searchInput.value = "";
+          filterCities(searchInput, type);
+        });
+      }
+
+      function selectCity(type, key, label) {
+        selectedRoute[type] = key;
+        document
+          .getElementById(`${type}SelectBox`)
+          .querySelector(".selected-text").textContent = label;
+
+        const items = document
+          .getElementById(`${type}Options`)
+          .querySelectorAll(".option-item");
+        items.forEach((item) => {
+          if (item.textContent === label) item.classList.add("selected");
+          else item.classList.remove("selected");
+        });
+
+        closeAllDropdowns();
+      }
+
+      function filterCities(inputElement, type) {
+        const filter = cleanStr(inputElement.value);
+        const items = document
+          .getElementById(`${type}Options`)
+          .querySelectorAll(".option-item");
+
+        items.forEach((item) => {
+          const cityName = cleanStr(item.textContent);
+          if (cityName.includes(filter)) {
+            item.style.display = "block";
+          } else {
+            item.style.display = "none";
+          }
+        });
+      }
+
+      function cleanStr(s) {
+        return s
+          .toLowerCase()
+          .replace(/ı/g, "i")
+          .replace(/ş/g, "s")
+          .replace(/ğ/g, "g")
+          .replace(/ü/g, "u")
+          .replace(/ö/g, "o")
+          .replace(/ç/g, "c")
+          .trim();
+      }
+
+      function getDatesInRange(s, e) {
+        const dates = [];
+        let cur = new Date(s);
+        const end = new Date(e);
+        while (cur <= end) {
+          dates.push(cur.toISOString().split("T")[0]);
+          cur.setDate(cur.getDate() + 1);
+        }
+        return dates;
+      }
+
+      async function startTracking() {
+        const btn = document.getElementById("scanBtn");
+        const scanStartTime = new Date().toISOString();
+
+        const from = selectedRoute.from;
+        const to = selectedRoute.to;
+        const startDate = document.getElementById("travelDate").value;
+        const endDate = document.getElementById("endDate").value;
+
+        if (!from || !to || !startDate || !endDate) {
+          alert("Lütfen tüm alanları doldurun.");
+          return;
+        }
+
+        // --- SON GÜVENLİK SİGORTALARI ---
+        if (from === to) {
+          alert("Mantıksal Hata: Kalkış ve varış noktası aynı şehir olamaz.");
+          return;
+        }
+
+        if (new Date(startDate) > new Date(endDate)) {
+          alert(
+            "Mantıksal Hata: Başlangıç tarihi, bitiş tarihinden sonra olamaz!",
+          );
+          return;
+        }
+        // --------------------------------
+
+        const dates = getDatesInRange(startDate, endDate);
+        const expectedDaysCount = dates.length;
+
+        btn.disabled = true;
+        btn.innerHTML = `
+          <svg viewBox="0 0 24 24" style="width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:2;animation:spin 1s linear infinite">
+            <path d="M21 12a9 9 0 1 1-6.219-8.56"/>
+          </svg>
+          Kuyruğa ekleniyor...
+        `;
+
+        const card = document.getElementById("resultsCard");
+        card.style.display = "block";
+        document.getElementById("resultList").innerHTML = "";
+        document.getElementById("progressFill").style.width = "0%";
+        document.getElementById("progressCount").textContent =
+          `0 / ${expectedDaysCount}`;
+        document.getElementById("resultsTitle").textContent = "Taranıyor";
+        document.getElementById("pulseDot").style.display = "inline-block";
+
+        const style = document.createElement("style");
+        style.textContent =
+          "@keyframes spin { to { transform: rotate(360deg); } }";
+        document.head.appendChild(style);
+
+        const requestData = {
+          fromLocation: from,
+          toLocation: to,
+          travelDate: startDate,
+          endDate: endDate,
+          userContact: "WebUI",
+        };
+
+        try {
+          const response = await fetch("https://localhost:7255/api/Tickets", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", accept: "*/*" },
+            body: JSON.stringify(requestData),
+          });
+
+          if (response.ok) {
+            btn.innerHTML = `
+              <svg viewBox="0 0 24 24" style="width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:2"><circle cx="12" cy="12" r="3"/><path d="M6.3 6.3a8 8 0 1 0 11.4 0"/></svg>
+              Taranıyor... (0 / ${expectedDaysCount})
+            `;
+            if (pollingInterval) clearInterval(pollingInterval);
+            pollingInterval = setInterval(() => {
+              checkRealResults(
+                from,
+                to,
+                startDate,
+                endDate,
+                expectedDaysCount,
+                scanStartTime,
+              );
+            }, 3000);
+          } else {
+            showError("Kuyruk hatası oluştu.");
+            resetButton(btn);
+          }
+        } catch (error) {
+          showError("API'ye ulaşılamıyor. Localhost çalışıyor mu?");
+          resetButton(btn);
+        }
+      }
+
+      async function checkRealResults(
+        from,
+        to,
+        startDate,
+        endDate,
+        expectedDaysCount,
+        scanStartTime,
+      ) {
+        const btn = document.getElementById("scanBtn");
+        try {
+          const response = await fetch(
+            `https://localhost:7255/api/Tickets/results?from=${from}&to=${to}&startDate=${startDate}&endDate=${endDate}&scannedAfter=${scanStartTime}`,
+          );
+          if (!response.ok) return;
+          const scanResults = await response.json();
+          if (!scanResults || scanResults.length === 0) return;
+
+          const fromId = cityIds[cleanStr(from)] || cleanStr(from);
+          const toId = cityIds[cleanStr(to)] || cleanStr(to);
+          const list = document.getElementById("resultList");
+          list.innerHTML = "";
+
+          scanResults.forEach((item) => {
+            const dt = new Date(item.date);
+            const dayName = DAYS[dt.getDay()];
+            const found = item.count > 0;
+            const url =
+              !isNaN(fromId) && !isNaN(toId)
+                ? `https://www.obilet.com/seferler/${fromId}-${toId}/${item.date}`
+                : `https://www.obilet.com/otobus-bileti/${fromId}-${toId}/${item.date}`;
+
+            const row = document.createElement("div");
+            row.className = `ticket-row ${found ? "found" : "empty"}`;
+            row.innerHTML = `
+              <div class="ticket-left">
+                <div class="ticket-status-icon">
+                  ${
+                    found
+                      ? `<svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>`
+                      : `<svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`
+                  }
+                </div>
+                <div class="ticket-meta">
+                  <div class="ticket-date">${item.date}</div>
+                  <div class="ticket-day">${dayName}</div>
+                </div>
+              </div>
+              <div class="ticket-right">
+                <span class="badge ${found ? "badge-found" : "badge-empty"}">${found ? item.count + " sefer" : "sefer yok"}</span>
+                ${found ? `<a href="${url}" target="_blank" class="go-btn">Bilet Al <svg viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg></a>` : ""}
+              </div>
+            `;
+            list.appendChild(row);
+          });
+
+          const pct = Math.round(
+            (scanResults.length / expectedDaysCount) * 100,
+          );
+          document.getElementById("progressFill").style.width = pct + "%";
+          document.getElementById("progressCount").textContent =
+            `${scanResults.length} / ${expectedDaysCount}`;
+
+          if (scanResults.length >= expectedDaysCount) {
+            clearInterval(pollingInterval);
+            document.getElementById("pulseDot").style.display = "none";
+            document.getElementById("resultsTitle").textContent = "Tamamlandı";
+            resetButton(btn);
+          } else {
+            btn.innerHTML = `
+              <svg viewBox="0 0 24 24" style="width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:2"><circle cx="12" cy="12" r="3"/><path d="M6.3 6.3a8 8 0 1 0 11.4 0"/></svg>
+              Taranıyor... (${scanResults.length} / ${expectedDaysCount})
+            `;
+          }
+        } catch (error) {
+          console.error("Sonuç sorgulama hatası:", error);
+        }
+      }
+
+      function showError(msg) {
+        const list = document.getElementById("resultList");
+        list.innerHTML = `<p style="font-size:13px;color:#ef4444;padding:8px 0;">${msg}</p>`;
+      }
+
+      function resetButton(btn) {
+        btn.disabled = false;
+        btn.innerHTML = `
+          <svg viewBox="0 0 24 24" style="width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:2"><circle cx="12" cy="12" r="3"/><path d="M6.3 6.3a8 8 0 1 0 11.4 0"/></svg>
+          Yeni Tarama Yap
+        `;
+        if (pollingInterval) clearInterval(pollingInterval);
+      }
+    </script>
+  </body>
+</html>
