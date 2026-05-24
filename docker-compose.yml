@@ -1,0 +1,32 @@
+version: "3.8"
+
+services:
+  # 1. PostgreSQL - Takip edilecek biletlerin kaydedileceği veritabanı
+  ticket-db:
+    image: postgres:15-alpine
+    container_name: ticket_postgres_db
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password123
+      POSTGRES_DB: TicketTrackingDb
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    restart: unless-stopped
+
+  # 2. RabbitMQ - Servisler arası asenkron iletişimi sağlayacak kuyruk
+  ticket-rabbitmq:
+    image: rabbitmq:3-management-alpine # 'management' tag'i bize bir arayüz sağlar
+    container_name: ticket_rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: guest
+      RABBITMQ_DEFAULT_PASS: guest
+    ports:
+      - "5672:5672" # Mikroservislerin bağlanacağı port
+      - "15672:15672" # Tarayıcıdan gireceğimiz yönetim paneli portu
+    restart: unless-stopped
+
+# Verilerin container silindiğinde kaybolmaması için volume tanımlıyoruz
+volumes:
+  pgdata:

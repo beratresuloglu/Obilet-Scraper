@@ -1,0 +1,26 @@
+﻿<Project Sdk="Microsoft.NET.Sdk.Worker">
+	<PropertyGroup>
+		<TargetFramework>net8.0</TargetFramework>
+		<Nullable>enable</Nullable>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<UserSecretsId>dotnet-TicketScraper.ScraperService-e9f87a0d-f110-41ba-abcf-94dacaff265e</UserSecretsId>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<PackageReference Include="Microsoft.EntityFrameworkCore.Tools" Version="10.0.8">
+		  <PrivateAssets>all</PrivateAssets>
+		  <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+		</PackageReference>
+		<PackageReference Include="Microsoft.Extensions.Hosting" Version="8.0.0" />
+		<PackageReference Include="Microsoft.Playwright" Version="1.43.0" />
+		<PackageReference Include="RabbitMQ.Client" Version="7.2.1" />
+		<PackageReference Include="Twilio" Version="7.14.7" />
+	</ItemGroup>
+
+	<ItemGroup>
+	  <ProjectReference Include="..\TicketScraper.Shared\TicketScraper.Shared.csproj" />
+	  <ProjectReference Include="..\TicketScraper.TrackingService\TicketScraper.TrackingService\TicketScraper.TrackingService.csproj" />
+	</ItemGroup>
+
+
+</Project>
